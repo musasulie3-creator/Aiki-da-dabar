@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ha" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aiki & Dabarar Yau</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-2: #3b82f6;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      padding-bottom: 60px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      color: var(--accent);
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .lang-select {
+      width: auto;
+      min-width: 145px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 11px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #fff;
+    }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    input, textarea, select.form-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    textarea {
+      min-height: 85px;
+      resize: vertical;
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #052e16;
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .item-content {
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .item-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .item-title.done {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .item-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: pre-wrap;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tools-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px 10px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1 id="appTitle">Aiki & Dabarar Yau</h1>
+        <div class="subtitle" id="appSubtitle">Kula da ayyukan yau da kullum, dabaru, da prompts</div>
+      </div>
+
+      <div class="header-controls">
+        <select id="langSelect" class="lang-select" onchange="changeLanguage(this.value)" aria-label="Language">
+          <option value="ha">Hausa</option>
+          <option value="en">English</option>
+          <option value="ar">العربية</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+          <option value="zh">中文</option>
+        </select>
+        <button class="btn btn-secondary" id="exportBtn" onclick="exportData()">Backup</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-tasks" onclick="switchTab('tasks')">Ayyukan Yau</button>
+      <button class="tab-btn" id="tab-ideas" onclick="switchTab('ideas')">Dabaru & Prompts</button>
+    </div>
+
+    <section class="panel active" id="panel-tasks">
+      <div class="form-group">
+        <input type="text" id="taskInput" placeholder="Rubuta sabon aiki..." />
+        <select id="taskTag" class="form-input"></select>
+        <button class="btn btn-primary" id="addTaskBtn" onclick="addTask()">+ Ƙara Aiki</button>
+      </div>
+      <div class="item-list" id="taskList"></div>
+    </section>
+
+    <section class="panel" id="panel-ideas">
+      <div class="form-group">
+        <input type="text" id="ideaTitle" placeholder="Sunan dabara ko scene..." />
+        <textarea id="ideaBody" placeholder="Rubuta prompt, labari, ko bayanin dabara a nan..."></textarea>
+        <button class="btn btn-primary" id="addIdeaBtn" onclick="addIdea()">+ Ajiye Dabara / Prompt</button>
+      </div>
+      <div class="item-list" id="ideaList"></div>
+    </section>
+
+    <div class="tools-bar">
+      <button class="btn btn-secondary" id="clearDoneBtn" onclick="clearCompletedTasks()">Goge Ayyukan Da Aka Kammala</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "aiki_dabarar_yau_v2";
+
+    const TRANSLATIONS = {
+      ha: {
+        dir: "ltr",
+        title: "Aiki & Dabarar Yau",
+        subtitle: "Kula da ayyukan yau da kullum, dabaru, da prompts",
+        backup: "Ajiye Backup",
+        tabTasks: "Ayyukan Yau",
+        tabIdeas: "Dabaru & Prompts",
+        taskPlaceholder: "Rubuta sabon aiki (misali: Gyara bidiyo a CapCut)...",
+        addTask: "+ Ƙara Aiki",
+        ideaTitlePlaceholder: "Sunan dabara ko scene...",
+        ideaBodyPlaceholder: "Rubuta prompt, labari, ko bayanin dabara a nan...",
+        addIdea: "+ Ajiye Dabara / Prompt",
+        clearDone: "Goge Ayyukan Da Aka Kammala",
+        emptyTasks: "Babu aiki a jerin yanzu. Ƙara sabon aiki a sama.",
+        emptyIdeas: "Babu dabara ko prompt da aka ajiye tukuna.",
+        doneBtn: "An gama",
+        reopenBtn: "Sake buɗewa",
+        deleteBtn: "Goge",
+        copyBtn: "Kwafi",
+        copiedMsg: "An kwafi zuwa clipboard!",
+        untitledIdea: "Dabara ba tare da taken",
+        tags: {
+          work: "Aiki",
+          video: "Bidiyo / Content",
+          business: "Kasuwanci",
+          personal: "Kaina"
+        }
+      },
+      en: {
+        dir: "ltr",
+        title: "Daily Tasks & Ideas",
+        subtitle: "Manage daily tasks, creative ideas, and prompts",
+        backup: "Export Backup",
+        tabTasks: "Daily Tasks",
+        tabIdeas: "Ideas & Prompts",
+        taskPlaceholder: "Write a new task (e.g., Edit video in CapCut)...",
+        addTask: "+ Add Task",
+        ideaTitlePlaceholder: "Idea or scene title...",
+        ideaBodyPlaceholder: "Write your prompt, story, or idea notes here...",
+        addIdea: "+ Save Idea / Prompt",
+        clearDone: "Clear Completed Tasks",
+        emptyTasks: "No tasks yet. Add a new task above.",
+        emptyIdeas: "No saved ideas or prompts yet.",
+        doneBtn: "Done",
+        reopenBtn: "Reopen",
+        deleteBtn: "Delete",
+        copyBtn: "Copy",
+        copiedMsg: "Copied to clipboard!",
+        untitledIdea: "Untitled Idea",
+        tags: {
+          work: "Work",
+          video: "Video / Content",
+          business: "Business",
+          personal: "Personal"
+        }
+      },
+      ar: {
+        dir: "rtl",
+        title: "مهام وأفكار اليوم",
+        subtitle: "إدارة المهام اليومية والأفكار والبرومبتات",
+        backup: "نسخة احتياطية",
+        tabTasks: "مهام اليوم",
+        tabIdeas: "الأفكار والبرومبتات",
+        taskPlaceholder: "اكتب مهمة جديدة...",
+        addTask: "+ إضافة مهمة",
+        ideaTitlePlaceholder: "عنوان الفكرة أو المشهد...",
+        ideaBodyPlaceholder: "اكتب البرومبت أو القصة أو ملاحظات الفكرة هنا...",
+        addIdea: "+ حفظ الفكرة / البرومبت",
+        clearDone: "حذف المهام المكتملة",
+        emptyTasks: "لا توجد مهام حالياً. أضف مهمة جديدة بالأعلى.",
+        emptyIdeas: "لا توجد أفكار أو برومبتات محفوظة بعد.",
+        doneBtn: "تم",
+        reopenBtn: "إعادة فتح",
+        deleteBtn: "حذف",
+        copyBtn: "نسخ",
+        copiedMsg: "تم النسخ إلى الحافظة!",
+        untitledIdea: "فكرة بدون عنوان",
+        tags: {
+          work: "عمل",
+          video: "فيديو / محتوى",
+          business: "أعمال",
+          personal: "شخصي"
+        }
+      },
+      fr: {
+        dir: "ltr",
+        title: "Tâches & Idées du Jour",
+        subtitle: "Gérez vos tâches quotidiennes, idées et prompts",
+        backup: "Sauvegarde",
+        tabTasks: "Tâches du Jour",
+        tabIdeas: "Idées & Prompts",
+        taskPlaceholder: "Écrire une nouvelle tâche...",
+        addTask: "+ Ajouter une tâche",
+        ideaTitlePlaceholder: "Titre de l'idée ou de la scène...",
+        ideaBodyPlaceholder: "Écrivez votre prompt, histoire ou note ici...",
+        addIdea: "+ Enregistrer Idée / Prompt",
+        clearDone: "Effacer les tâches terminées",
+        emptyTasks: "Aucune tâche pour le moment. Ajoutez-en une ci-dessus.",
+        emptyIdeas: "Aucune idée ou prompt enregistré pour l'instant.",
+        doneBtn: "Terminé",
+        reopenBtn: "Rouvrir",
+        deleteBtn: "Supprimer",
+        copyBtn: "Copier",
+        copiedMsg: "Copié dans le presse-papiers !",
+        untitledIdea: "Idée sans titre",
+        tags: {
+          work: "Travail",
+          video: "Vidéo / Contenu",
+          business: "Business",
+          personal: "Personnel"
+        }
+      },
+      es: {
+        dir: "ltr",
+        title: "Tareas e Ideas del Día",
+        subtitle: "Gestiona tus tareas diarias, ideas y prompts",
+        backup: "Respaldo",
+        tabTasks: "Tareas del Día",
+        tabIdeas: "Ideas y Prompts",
+        taskPlaceholder: "Escribe una nueva tarea...",
+        addTask: "+ Agregar Tarea",
+        ideaTitlePlaceholder: "Título de la idea o escena...",
+        ideaBodyPlaceholder: "Escribe tu prompt, historia o nota aquí...",
+        addIdea: "+ Guardar Idea / Prompt",
+        clearDone: "Borrar tareas completadas",
+        emptyTasks: "No hay tareas todavía. Agrega una arriba.",
+        emptyIdeas: "No hay ideas ni prompts guardados aún.",
+        doneBtn: "Listo",
+        reopenBtn: "Reabrir",
+        deleteBtn: "Eliminar",
+        copyBtn: "Copiar",
+        copiedMsg: "¡Copiado al portapapeles!",
+        untitledIdea: "Idea sin título",
+        tags: {
+          work: "Trabajo",
+          video: "Video / Contenido",
+          business: "Negocios",
+          personal: "Personal"
+        }
+      },
+      zh: {
+        dir: "ltr",
+        title: "每日任务与灵感",
+        subtitle: "管理日常任务、创意点子和提示词",
+        backup: "导出备份",
+        tabTasks: "每日任务",
+        tabIdeas: "灵感与提示词",
+        taskPlaceholder: "输入新任务...",
+        addTask: "+ 添加任务",
+        ideaTitlePlaceholder: "灵感或场景标题...",
+        ideaBodyPlaceholder: "在此输入提示词、故事或想法备注...",
+        addIdea: "+ 保存灵感 / 提示词",
+        clearDone: "清除已完成任务",
+        emptyTasks: "暂无任务，请在上方添加。",
+        emptyIdeas: "暂无已保存的灵感或提示词。",
+        doneBtn: "完成",
+        reopenBtn: "重新打开",
+        deleteBtn: "删除",
+        copyBtn: "复制",
+        copiedMsg: "已复制到剪贴板！",
+        untitledIdea: "未命名灵感",
+        tags: {
+          work: "工作",
+          video: "视频 / 内容",
+          business: "商业",
+          personal: "个人"
+        }
+      }
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            lang: TRANSLATIONS[parsed.lang] ? parsed.lang : "ha",
+            tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+            ideas: Array.isArray(parsed.ideas) ? parsed.ideas : []
+          };
+        }
+      } catch (e) {
+        console.error("Load error:", e);
+      }
+      return { lang: "ha", tasks: [], ideas: [] };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function getDict() {
+      return TRANSLATIONS[state.lang] || TRANSLATIONS.ha;
+    }
+
+    function changeLanguage(langCode) {
+      if (!TRANSLATIONS[langCode]) return;
+      state.lang = langCode;
+      saveState();
+    }
+
+    function applyLanguageUI() {
+      const d = getDict();
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = d.dir;
+      document.title = d.title;
+
+      document.getElementById("langSelect").value = state.lang;
+      document.getElementById("appTitle").textContent = d.title;
+      document.getElementById("appSubtitle").textContent = d.subtitle;
+      document.getElementById("exportBtn").textContent = d.backup;
+      document.getElementById("tab-tasks").textContent = d.tabTasks;
+      document.getElementById("tab-ideas").textContent = d.tabIdeas;
+      document.getElementById("taskInput").placeholder = d.taskPlaceholder;
+      document.getElementById("addTaskBtn").textContent = d.addTask;
+      document.getElementById("ideaTitle").placeholder = d.ideaTitlePlaceholder;
+      document.getElementById("ideaBody").placeholder = d.ideaBodyPlaceholder;
+      document.getElementById("addIdeaBtn").textContent = d.addIdea;
+      document.getElementById("clearDoneBtn").textContent = d.clearDone;
+
+      const tagSelect = document.getElementById("taskTag");
+      const currentTagVal = tagSelect.value || "work";
+      tagSelect.innerHTML = Object.entries(d.tags)
+        .map(([key, label]) => `<option value="${key}">${escapeHtml(label)}</option>`)
+        .join("");
+      tagSelect.value = d.tags[currentTagVal] ? currentTagVal : "work";
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tab-tasks").classList.toggle("active", tab === "tasks");
+      document.getElementById("tab-ideas").classList.toggle("active", tab === "ideas");
+      document.getElementById("panel-tasks").classList.toggle("active", tab === "tasks");
+      document.getElementById("panel-ideas").classList.toggle("active", tab === "ideas");
+    }
+
+    function addTask() {
+      const input = document.getElementById("taskInput");
+      const tagKey = document.getElementById("taskTag").value;
+      const text = input.value.trim();
+      if (!text) return;
+
+      state.tasks.unshift({
+        id: Date.now(),
+        text,
+        tagKey,
+        done: false,
+        createdAt: new Date().toLocaleDateString()
+      });
+
+      input.value = "";
+      saveState();
+    }
+
+    function toggleTask(id) {
+      state.tasks = state.tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+      saveState();
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      saveState();
+    }
+
+    function clearCompletedTasks() {
+      state.tasks = state.tasks.filter(t => !t.done);
+      saveState();
+    }
+
+    function addIdea() {
+      const d = getDict();
+      const titleEl = document.getElementById("ideaTitle");
+      const bodyEl = document.getElementById("ideaBody");
+      const title = titleEl.value.trim();
+      const body = bodyEl.value.trim();
+      if (!title && !body) return;
+
+      state.ideas.unshift({
+        id: Date.now(),
+        title: title || d.untitledIdea,
+        body,
+        createdAt: new Date().toLocaleDateString()
+      });
+
+      titleEl.value = "";
+      bodyEl.value = "";
+      saveState();
+    }
+
+    function copyIdea(id) {
+      const d = getDict();
+      const idea = state.ideas.find(i => i.id === id);
+      if (!idea) return;
+      const textToCopy = `${idea.title}\n\n${idea.body}`.trim();
+      navigator.clipboard?.writeText(textToCopy);
+      alert(d.copiedMsg);
+    }
+
+    function deleteIdea(id) {
+      state.ideas = state.ideas.filter(i => i.id !== id);
+      saveState();
+    }
+
+    function exportData() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+      const a = document.createElement("a");
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", "aiki-dabarar-yau-backup.json");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderTasks() {
+      const d = getDict();
+      const list = document.getElementById("taskList");
+      if (!state.tasks.length) {
+        list.innerHTML = `<div class="empty">${escapeHtml(d.emptyTasks)}</div>`;
+        return;
+      }
+
+      list.innerHTML = state.tasks.map(task => {
+        const tagLabel = d.tags[task.tagKey] || task.tagKey || "";
+        return `
+          <div class="item">
+            <div class="item-content">
+              <div class="item-title ${task.done ? "done" : ""}">${escapeHtml(task.text)}</div>
+              <div class="item-meta">${escapeHtml(tagLabel)} • ${escapeHtml(task.createdAt)}</div>
+            </div>
+            <div class="item-actions">
+              <button class="btn btn-secondary" onclick="toggleTask(${task.id})">${task.done ? escapeHtml(d.reopenBtn) : escapeHtml(d.doneBtn)}</button>
+              <button class="btn btn-danger" onclick="deleteTask(${task.id})">${escapeHtml(d.deleteBtn)}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderIdeas() {
+      const d = getDict();
+      const list = document.getElementById("ideaList");
+      if (!state.ideas.length) {
+        list.innerHTML = `<div class="empty">${escapeHtml(d.emptyIdeas)}</div>`;
+        return;
+      }
+
+      list.innerHTML = state.ideas.map(idea => `
+        <div class="item">
+          <div class="item-content">
+            <div class="item-title">${escapeHtml(idea.title)}</div>
+            <div class="item-meta">${escapeHtml(idea.body)}</div>
+          </div>
+          <div class="item-actions">
+            <button class="btn btn-secondary" onclick="copyIdea(${idea.id})">${escapeHtml(d.copyBtn)}</button>
+            <button class="btn btn-danger" onclick="deleteIdea(${idea.id})">${escapeHtml(d.deleteBtn)}</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAll() {
+      applyLanguageUI();
+      renderTasks();
+      renderIdeas();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
